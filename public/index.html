@@ -46,7 +46,7 @@
       <button class="startButton" type="submit">Start</button>
     </form>
     <form class="startForm" id="formDebugStart">
-      <button class="startDebugButton" type="submit">debug start</button>
+      <button hidden class="startDebugButton" type="submit">debug start</button>
     </form>
     <h4 id="roomIDHeadline">Raum ID: <span id="roomIDSpan"></span></h4>
   </div>
@@ -202,8 +202,33 @@
         </div>
       </div>
     </div>
-    <button class="leaveButton" type="button" id="leaveButton">X</button>
   </div>
+  <div class="messageOverlay menuOverlay" id="chooseBackground">
+    <div class="message">
+      <h2>Wähle einen Hintergrund.</h2>
+      <div id="backgroundOptionsContainer">
+        <!-- Background options will be dynamically added here -->
+        <img class="backgroundOption" src="pictures/backgrounds/vector-game-background.svg" onclick="changeBackground('pictures/backgrounds/vector-game-background.svg')">
+      </div>
+      <!-- <button type="button" onclick="document.getElementById('chooseBackground').style.display = 'none';">fertig</button> -->
+    </div>
+  </div>
+  <!-- Burger Menu From Uiverse.io by Cevorob and pathikcomp -->
+  <label class="burger-wrapper" for="burger-id">
+    <label id="menu-text">Menu</label>
+    <input id="burger-id" class="burger-input" type="checkbox"/>
+    <div class="bars">
+      <span class="top bar-list"></span>
+      <span class="middle bar-list"></span>
+      <span class="bottom bar-list"></span>
+    </div>
+    <section class="menu-container">
+      <div class="menu-list" id="rules-button">Regeln</div>
+      <div class="menu-list" id="background-button">Backbround</div>
+      <div class="menu-list" id="colorNames-button">Farben-namen</div>
+      <div hidden class="leaveButton menu-list" id="leaveButton">Verlassen</div>
+    </section>
+  </label>
   <!-- future chat feature
   <ul id="messages"></ul>
   <form id="form" action="">
@@ -211,7 +236,7 @@
   </form>
   -->
   <!-- Link zur Test Website: https://onecompiler.com/html/42vmb6dsx -->
-  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" onerror="this.onerror=null; this.src='/socket.io-client/socket.io.min.js';"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <script src="js/FrontendCard.js"></script>
   <script src="script.js"></script>
 </body>

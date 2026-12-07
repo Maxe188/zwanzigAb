@@ -50,10 +50,11 @@ socket.on("session", ({ sessionID }) => {
     sessionStorage.setItem("sessionID", sessionID); // future? may be changed to local storage to only be able to play one game
 });
 
+const lastBackground = localStorage.getItem("lastBackground");
+if(lastBackground) changeBackground(lastBackground);
+
 const lastUsername = localStorage.getItem("lastUsername");
-if(lastUsername) {
-    usernameInput.value = lastUsername;
-}
+if(lastUsername) usernameInput.value = lastUsername;
 socket.on('name suggestion', (suggestedName) => {
     console.log('name suggestion: ' + suggestedName);
     if(usernameInput.value == "") {
@@ -134,16 +135,47 @@ socket.on('start game', () => {
     console.log('game started');
     readyDiv.style.display = 'none';
     gameDiv.style.display = 'block';
+    leaveButton.hidden = false;
 });
 socket.on('start debug game', () => {
     debugGame = true;
     console.log('debug game started');
     readyDiv.style.display = 'none';
     gameDiv.style.display = 'block';
+    leaveButton.hidden = false;
 });
+
+// Menu buttons
 leaveButton.onclick = () => {
     if (confirm('Spiel wirklich verlassen?\nEs wird für alle beendet!')) socket.emit('leave game');
 };
+document.getElementById('rules-button').onclick = () => {
+    alert('Spielregeln:\n\n- Es wird mit 2-6 Spielern gespielt.\n- Jeder Spieler erhält 5 Karten.\n- Ziel ist es, Stiche zu gewinnen und Punkte runter zu kommen.\n- Der Spieler mit zuerst 0 Punkten gewinnt.\n\nWeitere Details können in der offiziellen Spielanleitung nachgelesen werden.');
+}
+document.getElementById('background-button').onclick = () => {
+    document.getElementById('chooseBackground').style.display = 'flex';
+    socket.emit('request backgrounds');
+};
+socket.on('backgrounds', (backgroundNames) => {
+    console.log('backgrounds received: ' + backgroundNames);
+    const backgroundOptionsContainer = document.getElementById('backgroundOptionsContainer');
+    if (document.getElementById('backgroundOptionsContainer').children.length <= 0) return; // only add backgrounds once
+    backgroundOptionsContainer.innerHTML = '';
+    backgroundNames.forEach((backgroundName) => {
+        const img = document.createElement('img');
+        img.classList.add('backgroundOption');
+        img.src = 'pictures/backgrounds/' + backgroundName;
+        img.onclick = () => {
+            changeBackground(backgroundName);
+        };
+        backgroundOptionsContainer.appendChild(img);
+    });
+});
+function changeBackground(backgroundName) {
+    document.body.style.backgroundImage = 'url(pictures/backgrounds/' + backgroundName + ')';
+    localStorage.setItem('lastBackground', backgroundName);
+    document.getElementById('chooseBackground').style.display = 'none';
+}
 
 socket.on('not connected', () => {
     console.log('error: was not connected');
@@ -164,6 +196,7 @@ function reset() {
     nameDiv.style.display = 'block';
     readyDiv.style.display = 'none';
     gameDiv.style.display = 'none';
+    leaveButton.hidden = true;
     document.getElementById('dealThreeMessage').style.display = 'none';
     document.getElementById('trumpfMessage').style.display = 'none';
     document.getElementById('dealTwoMessage').style.display = 'none';
@@ -490,11 +523,13 @@ function setState(state, gameState) {
     switch (state) {
         case 1:
             gameDiv.style.display = 'block';
+            leaveButton.hidden = false;
             if (gameState.dealingPlayerName != username) return;
             //document.getElementById('dealTwoMessage').style.display = 'flex';
             break;
         case 2:
             gameDiv.style.display = 'block';
+            leaveButton.hidden = false;
             if (gameState.currentPlayerName != username) return;
             console.log('currently coosing trumpf: ' + gameState.currentPlayerName + ' you: ' + username);
             choosingTrumpf = true;
@@ -502,6 +537,7 @@ function setState(state, gameState) {
             break;
         case 3:
             gameDiv.style.display = 'block';
+            leaveButton.hidden = false;
             if (gameState.youTraded) return;
             tradeing = true;
             document.getElementById('tradeMessage').style.display = 'flex';
@@ -510,11 +546,13 @@ function setState(state, gameState) {
             break;
         case 4:
             gameDiv.style.display = 'block';
+            leaveButton.hidden = false;
             playing = true;
             if (centerDiv.innerHTML === "") centerDiv.appendChild(goText);
             break;
         case 5:
             gameDiv.style.display = 'block';
+            leaveButton.hidden = false;
             if (gameState.dealingPlayerName != username) return;
             //document.getElementById('dealThreeMessage').style.display = 'flex';
             break;

@@ -6,6 +6,7 @@ const { Server } = require('socket.io');
 const crypto = require("crypto"); // future: maybe uuid
 const randomId = () => crypto.randomBytes(8).toString("hex");
 const randomRoomId = () => crypto.randomBytes(2).toString("hex");
+const fs = require('fs');
 
 // import local files
 const { Card, createDeck, FARBE, WERT } = require('./classes/Card.js');
@@ -226,7 +227,7 @@ io.on('connection', (socket) => {
   socket.on('add bot', () => {
     const game = getGame();
     if (game.isRunning) return;
-    const botName = 'bot' + Math.floor(Math.random() * 1000);
+    const botName = 'bot' + Math.floor(Math.random() * 1000); // future theoretische namens dopplungen
     const botID = randomId();
     const roomID = getRoomID();
     users[botID] = {
@@ -433,6 +434,10 @@ io.on('connection', (socket) => {
   }
   ///...
 
+  socket.on('request backgrounds', () => {
+    const backgroundNames = fs.readdirSync('./public/pictures/backgrounds/');
+    socket.emit('backgrounds', backgroundNames);
+  });
 
   socket.on('leave game', () => {
     const roomID = getRoomID();
@@ -468,7 +473,7 @@ io.on('connection', (socket) => {
   });
 
   socket.onAny((eventName, ...args) => {
-    if (sessions[socket.sessionID] && (eventName === 'join room' || sessions[socket.sessionID].userID)) {
+    if (sessions[socket.sessionID] && (eventName === "request backgrounds" || eventName === 'join room' || sessions[socket.sessionID].userID)) {
       // refresh session
       sessions[socket.sessionID].timeOfLastConnection = Date.now();
       sessions[socket.sessionID].connected = true; // bug fixed: sessions[socket.sessionID].timeOfLastConnection.connected
