@@ -36,8 +36,6 @@ var selectedTradingCards = [];
 var lastHand;
 const rotations = {};
 
-preloadCardImages();
-
 // handle IDs
 const sessionID = sessionStorage.getItem("sessionID");
 if (sessionID) socket.auth = { sessionID };
@@ -150,14 +148,14 @@ leaveButton.onclick = () => {
     if (confirm('Spiel wirklich verlassen?\nEs wird für alle beendet!')) socket.emit('leave game');
 };
 document.getElementById('rules-button').onclick = () => {
-    alert('Spielregeln:\n\n- Es wird mit 2-6 Spielern gespielt.\n- Jeder Spieler erhält 5 Karten.\n- Ziel ist es, Stiche zu gewinnen und Punkte runter zu kommen.\n- Der Spieler mit zuerst 0 Punkten gewinnt.\n\nWeitere Details können in der offiziellen Spielanleitung nachgelesen werden.');
+    alert('Spielregeln:\n\n- Es wird mit 2-6 Spielern gespielt.\n- Jeder Spieler erhält 5 Karten.\n- Eine angespielt Farbe muss angebeben/bedient werden. Ansonsten muss Trumpf gespielt werden.\n- Ziel ist es, Stiche zu gewinnen und Punkte runter zu kommen.\n- Der erste Spieler mit 0 Punkten gewinnt.\n- Es wird mit einem doppelten deutschen Doppelkopfblatt gespielt:\n- Dabei gibt 4 Farben:\tEichel, Schipp, Herz, Schellen.\n- Und sechs Werte:\t\t7, Unter, Ober, König, 10, Ass.\n\nViel Spaß beim Spielen!');
 }
 document.getElementById('background-button').onclick = () => {
     document.getElementById('chooseBackground').style.display = 'flex';
     socket.emit('request backgrounds');
 };
 socket.on('backgrounds', (backgroundNames) => {
-    console.log('backgrounds received: ' + backgroundNames);
+    //console.log('backgrounds received: ' + backgroundNames);
     const backgroundOptionsContainer = document.getElementById('backgroundOptionsContainer');
     if (document.getElementById('backgroundOptionsContainer').children.length <= 0) return; // only add backgrounds once
     backgroundOptionsContainer.innerHTML = '';
@@ -176,6 +174,24 @@ function changeBackground(backgroundName) {
     localStorage.setItem('lastBackground', backgroundName);
     document.getElementById('chooseBackground').style.display = 'none';
 }
+
+function toggleFullscreen() {
+    const rfs = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullScreen || document.documentElement.mozRequestFullScreen || document.documentElement.msRequestFullscreen;
+    let fullscreenOn = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+    if (fullscreenOn === undefined) fullscreenOn = false;
+    //console.log('toggled fullscreen: ' + (fullscreenOn ? 'off' : 'on'));
+    if (!fullscreenOn) rfs.call(document.documentElement);
+    else document.exitFullscreen();
+}
+document.getElementById('fullscreen-button').onclick = () => {
+    toggleFullscreen();
+}
+document.addEventListener("keydown", async (e) => {
+  if (e.key === "F11") {
+    e.preventDefault(); // Stops native browser F11 fullscreen mode
+    toggleFullscreen();
+  }
+});
 
 socket.on('not connected', () => {
     console.log('error: was not connected');
@@ -459,6 +475,7 @@ function createOtherPlayers(gameState) {
         // second layer: playerHead
         let head = document.createElement('div');
         let playerNameH3 = document.createElement('h3');
+        playerNameH3.className = 'playerName';
         playerNameH3.innerText = playerName + ' ' + numOfStiche.toString();
         head.appendChild(playerNameH3);
         // second layer: otherHand
@@ -580,15 +597,13 @@ socket.onAny((eventName, ...args) => {
     //console.log("unknown event: " + eventName);
 });
 
+setTimeout(preloadCardImages, 1500);
 // preload all card images
 function preloadCardImages() {
     for (let color = 1; color <= 4; color++) {
         for (let number = 1; number <= 6; number++) {
-            const preloadLink = document.createElement("link");
-            preloadLink.href = FrontendCard.toImgUrl({number: number, color: color});
-            preloadLink.rel = "preload";
-            preloadLink.as = "image";
-            document.head.appendChild(preloadLink);
+            const img = new Image();
+            img.src = FrontendCard.toImgUrl({number: number, color: color});
         }
     }
 }
