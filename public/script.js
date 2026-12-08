@@ -423,7 +423,7 @@ function createOwnHand(hand, gameState) {
     hand.innerHTML = "";
 
     const numOfCards = gameState.ownHand.length;
-    const degOfTilt = 8.5;
+    const degOfTilt = screen.width <= 600 ? 5 : 8.5;  // for mobile devices, tilt less (5deg) to fit the screen, otherwise tilt more (8.5deg) for better visibility
     for (let index = 0; index < numOfCards; index++) {
         // first layer: rotatingContainer
         let container = document.createElement('div');
