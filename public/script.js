@@ -476,7 +476,7 @@ function createOtherPlayers(gameState) {
         let head = document.createElement('div');
         let playerNameH3 = document.createElement('h3');
         playerNameH3.className = 'playerName';
-        playerNameH3.innerText = playerName + ' ' + numOfStiche.toString();
+        playerNameH3.innerText = playerName + ' Stiche: ' + numOfStiche.toString();
         head.appendChild(playerNameH3);
         // second layer: otherHand
         let otherHand = document.createElement('div');
